@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>BIS / ISI Licence &amp; Marking Compliance Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> BIS / ISI Compliance <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India</p>
+    <h1>A deadline tracker for the BIS licences you already hold</h1>
+    <p class="lede">Keep each licence with its CM/L number and the validity printed on it, the marking-fee date, the next factory sample for independent testing, and each product's laboratory reports with their expiry — and get told before every deadline, with the workings shown.</p>
+    <div class="who">
+      <span class="pill">MSME manufacturers under a Quality Control Order</span>
+      <span class="pill reg">BIS Act 2016 · QCOs · ISI marking</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="bigwarn" role="note">
+    <h2>What this tool does not do</h2>
+    <p><strong>It will not tell you which Indian Standard or Quality Control Order applies to what you make.</strong> That mapping is published regulation spanning hundreds of orders, it is revised, and a wrong answer sends you to certify against the wrong standard. Nothing is seeded here: you get the determination from <strong>BIS or the ministry that notified the order</strong>, in writing, and record it so the dates can be tracked against it.</p>
+    <p><strong>It does not draw the prescribed Standard Mark.</strong> Any mark layout you see here is this tool's own working representation and must be checked against BIS's current specification before it reaches a label, a product or a die.</p>
+    <p><strong>It does not make anybody compliant</strong>, it is connected to no BIS system, and it files nothing.</p>
+  </div>
+
+  <p class="draftbar" id="draft-bar" hidden></p>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="within">Look ahead <span class="hint">days; lapsed and not-recorded always show</span></label>
+      <div class="inp"><input type="number" id="within" min="0" max="3650" step="1" value="90"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Where we stand</button>
+    <button type="button" data-tab="licences" aria-pressed="false">Licences</button>
+    <button type="button" data-tab="products" aria-pressed="false">Products &amp; testing</button>
+    <button type="button" data-tab="mark" aria-pressed="false">Mark strings</button>
+    <button type="button" data-tab="params" aria-pressed="false">Scheme figures</button>
+    <button type="button" data-tab="data" aria-pressed="false">Data &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Where we stand</h2>
+    <p class="verdict" id="headline"></p>
+    <div class="counts" id="counts"></div>
+    <div id="draft-reasons"></div>
+
+    <h3 class="sub">Deadlines, worst first</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board-table">
+        <thead>
+          <tr><th>Status</th><th>What</th><th>Subject</th><th>Due</th><th class="num">Days</th><th>Computed from</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>Nothing on the register yet. Add the licences you hold or have applied for under <strong>Licences</strong>, then the products they cover.</p>
+
+    <h3 class="sub">What this tool does not know</h3>
+    <p class="hint">Every one of these is a blank in your own register, not a finding against you. A record nobody entered is never counted as a record in order.</p>
+    <div id="gaps"></div>
+  </section>
+
+  <!-- ───────── licences ───────── -->
+  <section class="card panel" id="panel-licences" hidden>
+    <h2>BIS licences</h2>
+    <p class="hint">One row per licence you hold or have applied for. The CM/L number and the factory address stay in your local data file and go nowhere else.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="licence-table">
+        <thead>
+          <tr><th>Licence</th><th>Stage</th><th>Valid up to</th><th>Marking fee</th><th>Renewal</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="licence-empty" hidden>No licences on the register yet.</p>
+
+    <h3 class="sub" id="licence-form-title">Add a licence</h3>
+    <form id="licence-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="lic-stage">Stage</label>
+          <select id="lic-stage"></select>
+        </div>
+        <div class="field">
+          <label for="lic-cml">Licence number <span class="hint">the CM/L number as printed; blank while an application is pending</span></label>
+          <div class="inp"><input type="text" id="lic-cml" maxlength="120"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="lic-scheme">Scheme <span class="hint">copy the wording from your own licence</span></label>
+          <div class="inp"><input type="text" id="lic-scheme" maxlength="200"></div>
+        </div>
+        <div class="field">
+          <label for="lic-factory">Factory / unit <span class="hint">stays local</span></label>
+          <div class="inp"><input type="text" id="lic-factory" maxlength="200"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="lic-applied">Applied on</label>
+          <div class="inp"><input type="date" id="lic-applied"></div>
+        </div>
+        <div class="field">
+          <label for="lic-granted">Granted on</label>
+          <div class="inp"><input type="date" id="lic-granted"></div>
+        </div>
+        <div class="field">
+          <label for="lic-valid">Valid up to <span class="hint">the date printed on the licence</span></label>
+          <div class="inp"><input type="date" id="lic-valid"></div>
+        </div>
+      </div>
+      <p class="note">Leave <em>valid up to</em> blank only if your licence does not state one. This tool will then project a date from the grant date plus the licence validity period you entered under <strong>Scheme figures</strong>, and will stamp everything derived from it DRAFT until you confirm that figure. A projected date is never the date on your licence.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="lic-fee-next">Next marking fee due <span class="hint">as your licence or branch office states it</span></label>
+          <div class="inp"><input type="date" id="lic-fee-next"></div>
+        </div>
+        <div class="field">
+          <label for="lic-fee-last">Marking fee last paid <span class="hint">used only to project the next one</span></label>
+          <div class="inp"><input type="date" id="lic-fee-last"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="lic-ren-applied">Renewal applied on</label>
+          <div class="inp"><input type="date" id="lic-ren-applied"></div>
+        </div>
+        <div class="field">
+          <label for="lic-ren-granted">Renewal granted on</label>
+          <div class="inp"><input type="date" id="lic-ren-granted"></div>
+        </div>
+      </div>
+      <p class="note">A renewal that has been applied for and not granted <strong>does not extend anything</strong>, and this tool does not treat it as though it did. When the renewed licence arrives, put its new validity date in the field above — the tool will not assume one.</p>
+      <div class="field">
+        <label for="lic-notes">Notes</label>
+        <div class="inp"><input type="text" id="lic-notes" maxlength="500"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save licence</button>
+        <button class="btn" type="button" id="lic-reset">Clear the form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── products ───────── -->
+  <section class="card panel" id="panel-products" hidden>
+    <h2>Products and their testing</h2>
+    <div id="product-list"></div>
+    <p class="empty" id="product-empty" hidden>No products on the register yet.</p>
+
+    <h3 class="sub" id="product-form-title">Add a product</h3>
+    <form id="product-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="pr-sku">SKU</label>
+          <div class="inp"><input type="text" id="pr-sku" maxlength="120"></div>
+        </div>
+        <div class="field">
+          <label for="pr-name">Name</label>
+          <div class="inp"><input type="text" id="pr-name" maxlength="200"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pr-is">Indian Standard number <span class="hint">as BIS or your licence states it</span></label>
+          <div class="inp"><input type="text" id="pr-is" maxlength="120" placeholder="exactly as written on your licence"></div>
+        </div>
+        <div class="field">
+          <label for="pr-licence">Licence covering it</label>
+          <select id="pr-licence"></select>
+        </div>
+      </div>
+      <p class="note"><strong>This tool holds no list of standards and no list of Quality Control Orders.</strong> It cannot work out which standard applies to a product, and it will not guess. Get the determination from BIS or the ministry that notified the order, then type what they told you here, with who told you below.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="pr-qco">Quality Control Order <span class="hint">by its real title or number</span></label>
+          <div class="inp"><input type="text" id="pr-qco" maxlength="200" placeholder="the order you were told covers these goods"></div>
+        </div>
+        <div class="field">
+          <label for="pr-qco-src">Who told you that <span class="hint">branch office, ministry notification, consultant</span></label>
+          <div class="inp"><input type="text" id="pr-qco-src" maxlength="200"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pr-sample">Last factory sample drawn <span class="hint">leave blank if none has been</span></label>
+          <div class="inp"><input type="date" id="pr-sample"></div>
+        </div>
+        <div class="field">
+          <label for="pr-interval">Sample interval for this product <span class="hint">months; blank uses the register-wide figure</span></label>
+          <div class="inp"><input type="number" id="pr-interval" min="0" max="720" step="1"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="pr-interval-src">Where that interval comes from</label>
+          <div class="inp"><input type="text" id="pr-interval-src" maxlength="500"></div>
+        </div>
+        <div class="field">
+          <label for="pr-interval-eff">Effective from</label>
+          <div class="inp"><input type="date" id="pr-interval-eff"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="pr-interval-ok"> I have confirmed this interval against my licence document or the current scheme</label>
+      </div>
+      <div class="field">
+        <label for="pr-notes">Notes</label>
+        <div class="inp"><input type="text" id="pr-notes" maxlength="500"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save product</button>
+        <button class="btn" type="button" id="pr-reset">Clear the form</button>
+      </div>
+    </form>
+
+    <h3 class="sub">File a laboratory report</h3>
+    <form id="report-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="rep-product">Product</label>
+          <select id="rep-product"></select>
+        </div>
+        <div class="field">
+          <label for="rep-outcome">What the report records</label>
+          <select id="rep-outcome"></select>
+        </div>
+      </div>
+      <p class="note">A report whose result is <em>awaited</em>, or which records that the sample <em>does not conform</em>, never counts as evidence that the product meets its standard. Neither does a product with no report at all — <strong>&ldquo;no test report recorded&rdquo; is not &ldquo;tests are current&rdquo;</strong>, and this tool keeps the two apart everywhere.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="rep-number">Report number</label>
+          <div class="inp"><input type="text" id="rep-number" maxlength="120"></div>
+        </div>
+        <div class="field">
+          <label for="rep-lab">Laboratory</label>
+          <div class="inp"><input type="text" id="rep-lab" maxlength="200"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="rep-sample">Sample drawn on</label>
+          <div class="inp"><input type="date" id="rep-sample"></div>
+        </div>
+        <div class="field">
+          <label for="rep-issued">Report dated</label>
+          <div class="inp"><input type="date" id="rep-issued"></div>
+        </div>
+        <div class="field">
+          <label for="rep-valid">Valid up to <span class="hint">if the report states one</span></label>
+          <div class="inp"><input type="date" id="rep-valid"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rep-notes">Notes</label>
+        <div class="inp"><input type="text" id="rep-notes" maxlength="500"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">File the report</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── mark strings ───────── -->
+  <section class="card panel" id="panel-mark" hidden>
+    <h2>Mark strings, for proofreading only</h2>
+    <div class="bigwarn" role="note">
+      <h2>Read this before you use anything on this screen</h2>
+      <p id="mark-disclaimer"></p>
+      <p>The Standard Mark is a <strong>prescribed marking</strong>. Its construction — proportions, border, typography, where the standard number and the licence number sit, how it is reproduced on goods and on packaging — is set by the Bureau of Indian Standards. <strong>We could not source that construction, so this tool does not draw it.</strong> What is below puts the three strings side by side so you can check they are the right ones. Nothing here is a mark, and nothing here should be cut into a die or sent to a printer. Goods marked wrongly are liable to seizure under the Bureau of Indian Standards Act, 2016.</p>
+    </div>
+    <div class="field">
+      <label for="mark-product">Product</label>
+      <select id="mark-product"></select>
+    </div>
+    <div id="mark-out"></div>
+  </section>
+
+  <!-- ───────── scheme figures ───────── -->
+  <section class="card panel" id="panel-params" hidden>
+    <h2>Scheme figures</h2>
+    <p class="hint">Validity periods, marking-fee cycles and sample-testing frequencies are scheme-specific and revised. <strong>This tool ships none of them.</strong> Enter each from your own licence document or the current scheme, say which document it came from and from when, then confirm it. Until you do, every date derived from it is stamped DRAFT — and nothing but confirming the figure clears the stamp.</p>
+    <div id="param-list"></div>
+  </section>
+
+  <!-- ───────── data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Data &amp; settings</h2>
+
+    <h3 class="sub">Reminder tiers</h3>
+    <p class="hint">Days before a deadline at which each reminder fires. These are this tool's own convention, not a requirement of any scheme.</p>
+    <form id="tier-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="tier-notice">First reminder</label><div class="inp"><input type="number" id="tier-notice" min="0" max="3650" step="1"></div></div>
+        <div class="field"><label for="tier-warn">Second reminder</label><div class="inp"><input type="number" id="tier-warn" min="0" max="3650" step="1"></div></div>
+        <div class="field"><label for="tier-urgent">Final reminder</label><div class="inp"><input type="number" id="tier-urgent" min="0" max="3650" step="1"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save tiers</button></div>
+    </form>
+
+    <h3 class="sub">Who the register belongs to</h3>
+    <form id="holder-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="ho-firm">Firm</label><div class="inp"><input type="text" id="ho-firm" maxlength="200"></div></div>
+        <div class="field"><label for="ho-factory">Factory</label><div class="inp"><input type="text" id="ho-factory" maxlength="200"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="ho-contact">Who keeps this up to date</label><div class="inp"><input type="text" id="ho-contact" maxlength="200"></div></div>
+        <div class="field"><label for="ho-note">Note</label><div class="inp"><input type="text" id="ho-note" maxlength="500"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+
+    <h3 class="sub">Files</h3>
+    <p class="hint">The schedule is <strong>this tool's own working layout</strong> — it is not a prescribed form, not a BIS return, and it is submitted nowhere. The template shows the shape a product row needs and deliberately contains no example values, because the numbers in a specimen row get copied into real registers.</p>
+    <div class="btnrow">
+      <a class="btn" id="dl-schedule" download href="/api/schedule.csv">Download the schedule (CSV)</a>
+      <a class="btn" download href="/api/product-template.csv">Download the blank product template (CSV)</a>
+    </div>
+
+    <h3 class="sub">Where your data is</h3>
+    <p class="note">In one JSON file on this machine: <code id="data-file-full"></code>. It is written with owner-only permissions. It holds your CM/L numbers and factory details and <strong>anyone who can read that file, or a backup of it, can read those</strong> — the account that runs this tool, anyone with administrator access to this machine, and whatever your backups copy it into. Nothing leaves the machine: this tool makes no outbound network call of any kind.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/bis-isi-qco-licence-marking-compliance/">About this tool</a></span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

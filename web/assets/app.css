@@ -1,0 +1,155 @@
+/* BIS / ISI Licence & Marking Compliance Tracker — the few components the shared
+   kit does not carry: the status chips, the counts strip (with its own column for
+   "not recorded"), the DRAFT bar, the per-product cards, the parameter editor and
+   the mark proofing block. Everything is built from the kit's own tokens so light
+   and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); max-width: 80ch; }
+
+/* the download links share the kit's button look */
+a.btn { display: inline-block; text-decoration: none; border-color: var(--line-2);
+  background: var(--surface); color: var(--ink-2); }
+a.btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.check { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; font-weight: 400;
+  color: var(--ink-2); cursor: pointer; }
+.check input { flex: none; margin: 0; }
+
+/* the standing warning about what this tool will not do */
+.bigwarn { border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line));
+  border-left: 4px solid var(--warn); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 7%, var(--surface));
+  padding: 16px 18px; margin: 20px 0; }
+.bigwarn h2 { margin: 0 0 8px; font-size: 1rem; }
+.bigwarn p { margin: 7px 0 0; font-size: .87rem; color: var(--ink-2); max-width: 82ch; }
+
+/* the DRAFT bar: it sits above everything and cannot be dismissed */
+.draftbar { font-family: var(--mono); font-size: .8rem; letter-spacing: .02em;
+  border: 1px solid var(--bad); border-left: 4px solid var(--bad); border-radius: 8px;
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+  color: var(--bad); padding: 11px 14px; margin: 16px 0 0; }
+
+.siteline { display: grid; grid-template-columns: 200px 200px; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* counts strip — "not recorded" gets the same size type as the rest */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 16px; }
+.counts .c { flex: 1 1 110px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+
+/* traffic-light chip; not-recorded is amber, never grey */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+.chip.draft { color: var(--bad); border-color: var(--bad); font-weight: 700; }
+.chip.draft::before { display: none; }
+
+.verdict { font-size: .95rem; color: var(--ink-2); border: 1px solid var(--line);
+  border-top: 3px solid var(--tool); border-radius: var(--radius);
+  background: var(--surface-2); padding: 15px 17px; margin: 4px 0 16px; max-width: 84ch; }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 860px; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); margin-top: 3px;
+  max-width: 54ch; white-space: normal; }
+table.board td.acts { white-space: nowrap; }
+table.board tr.gone td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.board tr.unknown td { background: color-mix(in srgb, var(--warn) 6%, transparent); }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* gaps */
+.gaplist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.gap { border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: var(--radius);
+  background: var(--surface-2); padding: 12px 14px; }
+.gap h4 { margin: 0 0 4px; font-size: .86rem; }
+.gap p { margin: 0; font-size: .8rem; color: var(--ink-2); }
+.gap .who2 { font-family: var(--mono); font-size: .72rem; color: var(--ink-3); display: block; margin-bottom: 4px; }
+
+/* product cards */
+.prod { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  border-top: 3px solid var(--line-2); padding: 15px 17px; margin: 12px 0; }
+.prod.red { border-top-color: var(--bad); }
+.prod.amber { border-top-color: var(--warn); }
+.prod.green { border-top-color: var(--ok); }
+.prod h4 { margin: 0 0 4px; font-size: 1rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.prod .meta { font-size: .8rem; color: var(--ink-3); margin: 0 0 10px; }
+.prod .meta b { color: var(--ink-2); font-weight: 600; }
+.prod ul.dls { list-style: none; padding: 0; margin: 0; }
+.prod ul.dls li { border-top: 1px solid var(--line); padding: 9px 0; font-size: .86rem; color: var(--ink-2); }
+.prod ul.dls li .say { display: block; margin-top: 3px; font-size: .8rem; color: var(--ink-3); max-width: 80ch; }
+.prod ul.reps { list-style: none; padding: 0; margin: 10px 0 0; }
+.prod ul.reps li { border-top: 1px dashed var(--line); padding: 7px 0; font-size: .82rem; color: var(--ink-2);
+  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.prod ul.reps li .sp2 { flex: 1 1 auto; }
+.prod .btnrow { margin-top: 12px; }
+
+/* parameter editor */
+.param { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  border-left: 3px solid var(--bad); padding: 15px 17px; margin: 12px 0; }
+.param.ok { border-left-color: var(--ok); }
+.param h4 { margin: 0 0 4px; font-size: .95rem; }
+.param .why { font-size: .82rem; color: var(--ink-2); margin: 0 0 10px; max-width: 80ch; }
+.param .help { font-size: .8rem; color: var(--ink-3); margin: 0 0 12px; max-width: 80ch; }
+
+/* the mark proofing block */
+.markblock { font-family: var(--mono); font-size: .78rem; white-space: pre; overflow-x: auto;
+  border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface-2);
+  padding: 14px 16px; margin: 14px 0; color: var(--ink-2); }
+.marksvg { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px;
+  background: var(--surface); color: var(--ink); margin: 14px 0; max-width: 480px; }
+.marksvg svg { width: 100%; height: auto; display: block; }
+.blocking { list-style: none; padding: 0; margin: 10px 0 0; }
+.blocking li { font-size: .84rem; color: var(--bad); border-top: 1px solid var(--line); padding: 8px 0; }
+
+.reasons { list-style: none; padding: 0; margin: 10px 0 16px; }
+.reasons li { font-size: .84rem; color: var(--bad); border-top: 1px solid var(--line); padding: 8px 0; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 680px) {
+  /* Two date inputs side by side are unreadable at phone width, and a date
+     input will not shrink below its own controls. */
+  .row2, .row3, .siteline { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, form { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .prod, .gap, .param { break-inside: avoid; }
+  .hero .lede, .hero .who { display: none; }
+  /* The DRAFT bar and the standing warning print. They are the point. */
+}

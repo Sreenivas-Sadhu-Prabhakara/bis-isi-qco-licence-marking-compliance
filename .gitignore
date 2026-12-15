@@ -1,0 +1,19 @@
+# the built binary
+/bis-isi-qco-licence-marking-compliance
+/bis-isi-qco-licence-marking-compliance.exe
+
+# the register — licence numbers and factory details, never commit them
+*-data.json
+*-data.json.tmp-*
+bis-compliance-schedule.csv
+bis-product-template.csv
+
+# scratch space for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

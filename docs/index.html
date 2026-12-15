@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>BIS / ISI Licence &amp; Marking Compliance Tracker · Open MSME</title>
+<meta name="description" content="A free, offline, single-binary deadline tracker for the BIS licences an Indian manufacturer already holds or has applied for — licence validity, marking fee, factory sample testing and laboratory report expiry — with escalating reminders that show their workings. It does not determine which IS standard or Quality Control Order applies to your goods, and it does not draw the prescribed ISI mark.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> BIS / ISI Compliance <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India</p>
+    <h1>A deadline tracker for the BIS licences you already hold</h1>
+    <p class="lede">A Quality Control Order sweeps in a shop that never needed ISI. A licence arrives, and with it four clocks nobody was watching: the validity on the licence, the marking fee, the next factory sample for testing, and the laboratory report that has to stay current. This keeps all four, for every licence and every product, and tells you before each one — showing its workings.</p>
+    <div class="who">
+      <span class="pill">MSME manufacturers newly under a QCO</span>
+      <span class="pill reg">BIS Act 2016 · QCOs · ISI marking</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>What this tool will not do, stated before anything else.</strong></p>
+      <p><strong>It will not tell you which Indian Standard or Quality Control Order applies to what you make.</strong> That mapping is published regulation spanning hundreds of orders across a dozen ministries, it is amended, and a wrong answer sends a factory to certify against the wrong standard — months and lakhs of rupees in the wrong direction, with the goods still unsellable at the end of it. This tool therefore holds <strong>no list of standards, no list of orders and no mapping between them</strong>, and nothing is seeded — not even as an example file, because a specimen standard number in a compliance tool gets copied into a real register. Get the determination from <strong>BIS or the ministry that notified the order</strong>, in writing, then record it here and the tool will keep the dates against it.</p>
+      <p><strong>It does not draw the prescribed Standard Mark.</strong> See below.</p>
+      <p><strong>It ships no validity period, no marking-fee cycle, no testing frequency and no penalty figure</strong>, and it makes nobody compliant.</p>
+    </div>
+
+    <h2>What it does</h2>
+
+    <p>It is a register of the licences you hold, and a clock on each of them.</p>
+
+    <p><strong>Licences.</strong> Each BIS licence you hold or have applied for: the CM/L number, the scheme as your own licence words it, the factory, the grant date, the validity date <em>printed on the licence</em>, the marking-fee dates, and where a renewal has got to. An application that has been filed is tracked as an application — never as a licence, and no mark may be built on one.</p>
+
+    <p><strong>Products.</strong> Each SKU, the Indian Standard and Quality Control Order <em>you were told</em> apply to it and <em>who told you</em>, the licence that covers it, and its laboratory reports with their expiry.</p>
+
+    <p><strong>Four deadlines, graded every day:</strong> licence validity, marking fee, the next factory sample for independent testing, and whether a conforming laboratory report is current. Reminders escalate at three tiers — 90, 30 and 7 days by default, all yours to change. A licence is good through the whole of its last day, so that day reads nought days left and is not yet lapsed; the day after, it is.</p>
+
+    <h2>Every alert shows its workings</h2>
+
+    <p>There are no bare verdicts in this tool. Each deadline names the date, answers "where did this date come from?" in plain English, names the scheme figure it was derived from if any, and says whether that figure has been confirmed. The export carries the same columns, so a schedule you print can be checked line by line.</p>
+
+    <pre>CM/L-0000000 — BIS licence validity: lapsed.
+  The last day was 2026-09-30, 93 days overdue.
+  Computed from: the validity date you entered from the licence document itself.
+  A renewal was applied for on 2026-08-01 and is not recorded as granted.
+  A pending application does not extend a licence, and this tool has not
+  treated it as one. The level above is unchanged by it.</pre>
+
+    <h2>&ldquo;No test report recorded&rdquo; is not &ldquo;tests are current&rdquo;</h2>
+
+    <p>This is the part that matters most, and the reason for most of the code. A lapsed laboratory report that reads as compliant is how goods become unsellable, and the shape of that bug is always the same: <strong>an absent record quietly counted as a good one.</strong></p>
+
+    <p>So the tool models three states where most tools model two — <strong>recorded</strong> (a date came off a document you hold), <strong>lapsed</strong> (that date has passed, reported with the days elapsed and never as &ldquo;0 days left&rdquo;), and <strong>not recorded</strong> (nobody entered it).</p>
+
+    <p><em>Not recorded</em> has its own count in every roll-up, in the same size type as the rest. It is amber, never grey, because grey reads as &ldquo;nothing to do here&rdquo;. It ranks worse than &ldquo;due soon&rdquo;, because not knowing whether a licence is valid is worse than knowing it expires in three weeks. Every not-recorded row names exactly what is missing. And a forward window — <em>what falls due in the next thirty days</em> — always carries the lapsed rows and the not-recorded ones whatever you set it to, because a record nobody entered cannot be scheduled out of the way.</p>
+
+    <p>The same discipline runs through the products:</p>
+    <ul>
+      <li>A product with <strong>no licence captured</strong> is its own category and can never roll up as in date, however good its testing looks.</li>
+      <li>A product whose licence has been <strong>deleted</strong> keeps its dangling link on purpose and reports it. Clearing the link would turn a deletion into a product that looks like it never needed a licence.</li>
+      <li>A report recorded as <strong>awaited</strong>, or as <strong>not conforming</strong>, is never evidence that the product meets its standard — and a newer failure is called out above an older pass.</li>
+      <li>A product with <strong>no sample-testing interval set</strong> says so, rather than showing nothing due.</li>
+    </ul>
+
+    <h2>A renewal applied for is not a renewal granted</h2>
+
+    <p>A renewal application that has been filed and not granted <strong>does not improve anything</strong>. The licence's status is exactly what it was; the application is stated beside it so you can see where it has got to, in words that cannot be mistaken for an extension. When the renewed licence arrives, you type its new validity date in. The tool will not assume one, even from a recorded grant date — because the only date it will treat as your licence's validity is the one printed on your licence.</p>
+
+    <h2>The ISI mark: what this tool renders, and what it is not</h2>
+
+    <div class="note">
+      <p><strong>Any mark layout this tool renders is this tool's own working representation. It is not the prescribed Standard Mark.</strong> Check the construction against the Bureau of Indian Standards' current specification before it reaches a label, a product or a die.</p>
+    </div>
+
+    <p>The Standard Mark is a <em>prescribed</em> marking. Its construction — proportions, border, typography, where the standard number and the licence number sit, how it is reproduced on goods and on packaging — is set by BIS. Goods marked wrongly are liable to seizure, and the holder to penalty, under the <strong>Bureau of Indian Standards Act, 2016</strong>: that is the exact harm the problem this tool addresses is made of.</p>
+
+    <p>We could not source that construction. So <strong>we do not draw it.</strong> What the tool produces instead is a <em>proofing aid</em>: it puts the three strings that have to appear — the Indian Standard number, the CM/L licence number and the product — side by side so you can check they are the right ones, and it renders the disclaimer <strong>inside the drawing itself</strong>, not beside it, so that copying, screenshotting or saving the image cannot separate the two. Where a string is missing, the block says so and reads INCOMPLETE. Where all three are present, it still says, in the drawing, that this says nothing about whether the marking is correct.</p>
+
+    <p>If you ever source the prescribed construction, there is exactly one file to change: <code>internal/bis/marklayout.go</code>. Nothing else in the tool builds a mark.</p>
+
+    <h2>Scheme figures, and the DRAFT stamp</h2>
+
+    <p>Licence validity periods, marking-fee cycles and factory sample-testing frequencies are set by the scheme the licence was granted under and by the order covering the goods. They are revised. <strong>This tool ships none of them</strong>, and it will not replace a guess with another guess.</p>
+
+    <p>Each is a parameter you fill in from your own licence document or the current scheme, with its own <strong>source note</strong> and <strong>effective date</strong>, and a box you tick to say you have confirmed it. Until all four of those are present the figure is not usable, and:</p>
+    <ul>
+      <li>every deadline projected from it is marked <strong>DRAFT</strong>, with the reason;</li>
+      <li>every summary containing one is stamped <strong>DRAFT</strong> at the top of the page and at the top of the CSV export;</li>
+      <li>nothing clears the stamp except confirming the figure.</li>
+    </ul>
+
+    <p>A date you read off your own licence is never a draft: it came from the document, not from arithmetic. A <em>projected</em> date says so in as many words — &ldquo;projected: granted 2026-01-01 plus the licence validity period — <strong>NOT the date printed on your licence</strong>&rdquo; — even once the figure is confirmed.</p>
+
+    <h2>The named rules it implements</h2>
+
+    <table class="breakdown">
+      <thead><tr><th>Rule</th><th>Instrument</th></tr></thead>
+      <tbody>
+        <tr><td>Mandatory certification of notified goods, the Standard Mark, and the consequences of marking goods without a valid licence or marking them wrongly</td><td><strong>Bureau of Indian Standards Act, 2016</strong></td></tr>
+        <tr><td>Goods brought under mandatory certification product by product, each order naming the goods and the Indian Standard</td><td><strong>Quality Control Orders (QCOs)</strong>, notified by the administrative ministry</td></tr>
+        <tr><td>The licence granted for use of the Standard Mark, identified by its <strong>CM/L number</strong>, under the scheme the licence names</td><td><strong>Bureau of Indian Standards (Conformity Assessment) Regulations, 2018</strong></td></tr>
+        <tr><td>The marking itself</td><td><strong>ISI marking / the Standard Mark</strong></td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>That is the whole list, and it is deliberately short.</strong> This tool cites no QCO number, no Indian Standard number, no section number, no fee, no validity period, no testing frequency and no penalty amount, because we could not state any of them with confidence — and an authoritative-looking wrong value in this domain is far worse than an empty field you have to fill.</p>
+
+    <h2>What it writes out</h2>
+
+    <p>Neither file is a prescribed form. There is no statutory return here: a BIS licence holder files on BIS's own portal, and nothing in this tool is submitted anywhere.</p>
+    <ul>
+      <li><strong>The schedule</strong> is this tool's own working layout, and its first row says so. It carries every deadline with its status, its provenance, the parameter behind it and whether that parameter is confirmed — plus, in the same file, the list of what the tool does <em>not</em> know about your register. A schedule of only the known dates is exactly the document that misleads.</li>
+      <li><strong>The product template</strong> shows the shape a product row needs: the column headings and one row describing what each column is for. It contains <strong>no example values at all</strong> — no specimen standard number, no specimen order, no specimen interval, not even a specimen date.</li>
+    </ul>
+
+    <h2>Where your data is, and who can read it</h2>
+
+    <p>In one JSON file on your own machine, written with owner-only permissions and written atomically, so an interrupted write cannot corrupt what you already had. It holds your CM/L licence numbers, your factory details and your laboratory report numbers, and those are commercially sensitive. <strong>Who can read them: the user account that runs the tool; anyone with administrator access to that machine; anyone who can read your backups, including a cloud sync folder the tool cannot see into; and anyone you hand a copy to.</strong> Nobody else, and nothing automatic.</p>
+
+    <p>The licence number never appears in the tool's log output, and no export is named after your business or your licence. Nothing leaves the machine: the interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no update check, no third-party script or font, and no connection to BIS or any other portal.</p>
+
+    <h2>Install and run</h2>
+
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/bis-isi-qco-licence-marking-compliance.git
+cd bis-isi-qco-licence-marking-compliance
+go run .
+# then open http://127.0.0.1:8080/
+
+# a different port or data file
+go run . -addr 127.0.0.1:8137 -data ~/bis-register.json</pre>
+
+    <p>One binary, Go 1.25 or later, nothing outside the standard library. Tests: <code>go test ./...</code>.</p>
+
+    <p><strong>Where to start:</strong> add the licences you hold, with the CM/L number and the validity date printed on each. Then the products they cover, with the standard and order BIS told you apply. Then fill in the scheme figures from your own licence and confirm them, which clears the DRAFT stamp.</p>
+
+    <div class="note">
+      <p><strong>This is a planning aid for licences you already hold.</strong> It is not legal advice, it is not a certification service, it submits nothing on your behalf, and it is connected to no government system. It knows only what you typed in: a product you did not add cannot appear, a licence you did not record cannot be tracked, and a date typed wrongly stays wrong. The gaps it lists are blanks in your own register, not findings against you.</p>
+      <p>One more thing it does not do: <strong>it does not move a deadline off a weekend.</strong> If your licence runs to a Saturday it says so and tells you the office is probably shut — it does not roll the date forward or back, because whether yours shifts is for your scheme and your branch office to say.</p>
+      <p>Confirm every date, period and requirement with BIS, with the branch office named on your licence, or with the ministry that notified the order, before you act on anything here.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
